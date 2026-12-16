@@ -1,5 +1,6 @@
 package com.ejemplo.toqueia
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -7,37 +8,23 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.Toast
+import android.widget.TextView
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        var toques = 0
-        val activar = Button(this).apply { text = "1. Activar accesibilidad" }
-        val probar = Button(this).apply { text = "2. Probar toque automático" }
-        val objetivo = Button(this).apply { text = "Toques: 0" }
-
-        activar.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        objetivo.setOnClickListener { toques++; objetivo.text = "Toques: $toques" }
-        probar.setOnClickListener {
-            if (ToqueService.activo == null) {
-                Toast.makeText(this, "Primero activa el servicio", Toast.LENGTH_SHORT).show()
-            } else {
-                objetivo.postDelayed({
-                    if (hasWindowFocus()) {
-                        val pos = IntArray(2)
-                        objetivo.getLocationOnScreen(pos)
-                        ToqueService.activo?.tocar(
-                            pos[0] + objetivo.width / 2f, pos[1] + objetivo.height / 2f)
-                    }
-                }, 1000)
-            }
+        val info = TextView(this).apply {
+            text = "Chit AI\n\nDi: Oye Chit, abre TikTok\nPara frenar: Oye Chit, para"
+            gravity = Gravity.CENTER
         }
-
+        val micro = Button(this).apply { text = "1. Permitir micrófono" }
+        val acceso = Button(this).apply { text = "2. Activar accesibilidad" }
+        micro.setOnClickListener { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) }
+        acceso.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            addView(activar); addView(probar); addView(objetivo)
+            addView(info); addView(micro); addView(acceso)
         })
     }
 }
