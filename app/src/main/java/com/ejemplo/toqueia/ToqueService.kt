@@ -164,7 +164,7 @@ class ToqueService : AccessibilityService(), RecognitionListener {
             .put("systemInstruction", parte(reglas))
             .put("contents", JSONArray().put(parte(texto).put("role", "user")))
             .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
-        val r = web("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            val r = web("https://TU-WORKER.workers.dev",
             cuerpo.toString(), clave)
         return JSONObject(JSONObject(r).getJSONArray("candidates").getJSONObject(0)
             .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text"))
