@@ -12,6 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Modelo de voz
+        run: |
+          curl -fLO https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip
+          unzip -q vosk-model-small-es-0.42.zip
+          mkdir -p app/src/main/assets
+          mv vosk-model-small-es-0.42 app/src/main/assets/model-es
+          echo es-042 > app/src/main/assets/model-es/uuid
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
