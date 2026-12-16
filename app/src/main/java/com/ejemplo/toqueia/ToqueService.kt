@@ -12,6 +12,7 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
@@ -20,6 +21,7 @@ class ToqueService : AccessibilityService(), RecognitionListener {
     private val reloj = Handler(Looper.getMainLooper())
     private var oido: SpeechRecognizer? = null
     private var cada = 0L
+    private var voz: TextToSpeech? = null
 
     private val escuchar = Runnable {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -40,11 +42,19 @@ class ToqueService : AccessibilityService(), RecognitionListener {
         oido = SpeechRecognizer.createSpeechRecognizer(this)
         oido?.setRecognitionListener(this)
         reloj.post(escuchar)
+        voz = TextToSpeech(this) { estado ->
+            if (estado == TextToSpeech.SUCCESS) {
+                voz?.language = java.util.Locale("es", "US")
+                voz?.setPitch(0.8f)
+                voz?.setSpeechRate(1.05f)
+            }
+        }
     }
 
     override fun onDestroy() {
         reloj.removeCallbacksAndMessages(null)
         oido?.destroy()
+        voz?.shutdown()
         super.onDestroy()
     }
 
@@ -63,7 +73,10 @@ class ToqueService : AccessibilityService(), RecognitionListener {
 
     override fun onError(error: Int) = repetir(1500)
 
-    private fun avisar(t: String) = Toast.makeText(this, "Chit: $t", Toast.LENGTH_SHORT).show()
+    private fun avisar(t: String) {
+        Toast.makeText(this, "Chit: $t", Toast.LENGTH_SHORT).show()
+        voz?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "chit")
+    }
 
     private fun obedecer(orden: String) {
         avisar(orden)
